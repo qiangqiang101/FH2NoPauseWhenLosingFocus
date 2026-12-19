@@ -54,8 +54,12 @@ jobs:
           $safe  = $env:RELEASE_TAG -replace '[^A-Za-z0-9._-]', '-'
           $name  = "FH2NoPause-$safe"
           $stage = "release/$name"
-          New-Item -ItemType Directory -Force -Path "$stage/azimuth-windows/fh2-mods" | Out-Null
-          Copy-Item build/Release/FH2NoPause.dll "$stage/azimuth-windows/fh2-mods/"
+          # Platform 2.10.0+ loads fh2ff-mods instead of fh2-mods for Forza Horizon 2 Presents Fast & Furious.
+          # The mod only hooks Windows APIs (no game offsets), so the same DLL works in both games.
+          foreach ($mods in "fh2-mods", "fh2ff-mods") {
+            New-Item -ItemType Directory -Force -Path "$stage/azimuth-windows/$mods" | Out-Null
+            Copy-Item build/Release/FH2NoPause.dll "$stage/azimuth-windows/$mods/"
+          }
           Copy-Item build-platform/DWrite.dll "$stage/azimuth-windows/"
           Copy-Item platform/third_party/minhook/LICENSE.txt "$stage/LICENSE-MinHook.txt"
           Copy-Item README.md $stage
